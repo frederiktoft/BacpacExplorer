@@ -58,20 +58,30 @@ jobs:
         shell: pwsh
         run: |
           $archivePath = '.\artifacts\BacpacExplorer-win-x64.zip'
-          $executablePath = '.\artifacts\BacpacExplorer-win-x64\BacpacExplorer.exe'
 
           if (-not (Test-Path -LiteralPath $archivePath -PathType Leaf)) {
               throw "The release archive was not created."
           }
 
-          if (-not (Test-Path -LiteralPath $executablePath -PathType Leaf)) {
-              throw "The release executable was not created."
+          $verificationDirectory = Join-Path $env:RUNNER_TEMP 'BacpacExplorer-package-verification'
+          Expand-Archive -LiteralPath $archivePath -DestinationPath $verificationDirectory
+          $packageDirectory = Join-Path $verificationDirectory 'BacpacExplorer-win-x64'
+
+          foreach ($executable in @('BacpacExplorer.exe', 'bacpac.exe')) {
+              $executablePath = Join-Path $packageDirectory $executable
+              if (-not (Test-Path -LiteralPath $executablePath -PathType Leaf)) {
+                  throw "The release archive is missing $executable."
+              }
+
+              $fileVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($executablePath).FileVersion
+              if (-not $fileVersion.StartsWith("$env:RELEASE_VERSION.")) {
+                  throw "Expected $executable version $env:RELEASE_VERSION but found $fileVersion."
+              }
           }
 
-          $fileVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo(
-              (Resolve-Path $executablePath)).FileVersion
-          if (-not $fileVersion.StartsWith("$env:RELEASE_VERSION.")) {
-              throw "Expected executable version $env:RELEASE_VERSION but found $fileVersion."
+          $helpText = (& (Join-Path $packageDirectory 'bacpac.exe') --help) -join [Environment]::NewLine
+          if ($LASTEXITCODE -ne 0 -or $helpText -notmatch 'bacpac query') {
+              throw "The packaged CLI could not display its help."
           }
 
       - name: Create GitHub release

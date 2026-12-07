@@ -8,6 +8,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BacpacExplorer.App", "src\B
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BacpacExplorer.Core.Tests", "tests\BacpacExplorer.Core.Tests\BacpacExplorer.Core.Tests.csproj", "{2A17A349-B9CD-4291-93BA-14BAE19637EE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BacpacExplorer.Cli", "src\BacpacExplorer.Cli\BacpacExplorer.Cli.csproj", "{4BE2E428-B88D-4F47-8488-8A3072FA8F93}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -26,6 +28,10 @@ Global
 		{2A17A349-B9CD-4291-93BA-14BAE19637EE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2A17A349-B9CD-4291-93BA-14BAE19637EE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2A17A349-B9CD-4291-93BA-14BAE19637EE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4BE2E428-B88D-4F47-8488-8A3072FA8F93}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4BE2E428-B88D-4F47-8488-8A3072FA8F93}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4BE2E428-B88D-4F47-8488-8A3072FA8F93}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4BE2E428-B88D-4F47-8488-8A3072FA8F93}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

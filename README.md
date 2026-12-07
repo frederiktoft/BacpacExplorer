@@ -42,7 +42,7 @@ If you have Visual Studio installed, you most likely already have the prerequisi
 4. Select **Open BACPAC...** and choose your file.
 5. Use the **Explorer** or **Query** tab.
 
-If no packaged release is available yet, see **Building from source** below.
+For command-line use, run `bacpac.exe` from the extracted folder. See [Command line](#command-line) for examples. If no packaged release is available yet, see **Building from source** below.
 
 ## Exploring a BACPAC
 
@@ -89,6 +89,7 @@ Developers need the .NET 10 SDK:
 dotnet build
 dotnet test
 dotnet run --project .\src\BacpacExplorer.App\BacpacExplorer.App.csproj
+dotnet run --project .\src\BacpacExplorer.Cli\BacpacExplorer.Cli.csproj -- --help
 ```
 
 To create the portable release ZIP:
@@ -96,6 +97,48 @@ To create the portable release ZIP:
 ```powershell
 .\scripts\Publish-Portable.ps1
 ```
+
+## Command line
+
+The portable Windows ZIP includes `bacpac.exe` alongside `BacpacExplorer.exe`. The CLI uses the .NET 10 x64 runtime, which is included with the Desktop Runtime listed above. `tables` and `describe` read schema metadata directly. `rows`, `query`, and `batch` require SQL Server Express LocalDB and import the BACPAC into a temporary database for each invocation.
+
+Run these commands from the extracted folder:
+
+```powershell
+$bacpac = '.\bacpac.exe'
+& $bacpac --help
+& $bacpac tables '.\sample.bacpac' --search customer
+& $bacpac describe '.\sample.bacpac' --schema dbo --table Customers
+& $bacpac rows '.\sample.bacpac' --schema dbo --table Customers --limit 20 --offset 0
+& $bacpac query '.\sample.bacpac' --sql 'SELECT TOP (10) * FROM dbo.Customers'
+& $bacpac query '.\sample.bacpac' --sql 'SELECT TOP (10) * FROM dbo.Customers' --output '.\customers.csv'
+& $bacpac query '.\sample.bacpac' --sql-file '.\report.sql' --output '.\report.xlsx'
+& $bacpac batch '.\sample.bacpac' --queries-file '.\queries.json'
+```
+
+`tables` returns a JSON array with `schema` and `name` fields. The optional search matches schema, table, or column names without regard to case. A search with no matches returns `[]`.
+
+`describe` takes the exact schema and table names from `tables` and returns a JSON object with `schema`, `name`, and `columns`. Each column has `name`, `sqlType`, and `isNullable` fields.
+
+`rows` uses the exact schema and table names and returns `columns`, `rows`, `offset`, `pageSize`, `hasNextPage`, and `hasPreviousPage`. The default limit is 50, the maximum is 1,000, and the default offset is 0. Use a `query` with an explicit `ORDER BY` when you need reproducible ordering across invocations.
+
+`query` accepts a single read-only `SELECT` from `--sql` or `--sql-file`. It returns `columns`, `rows`, `wasTruncated`, `elapsed` (a duration string), and `messages`. The SQL command times out after 30 seconds, and at most 1,000 rows are returned. Both `rows` and `query` return each row as an array in column order and represent SQL `NULL` as JSON `null`.
+
+Use `query --output` to write the result to a new `.csv` or `.xlsx` file. Extension matching is case-insensitive. Export leaves stdout empty and reports truncation on stderr if the query hit the row cap. An existing output file causes an error.
+
+`batch` accepts a non-empty JSON array of SQL strings in `--queries-file`. For example, `queries.json` can contain:
+
+```json
+[
+  "SELECT COUNT(*) AS CustomerCount FROM dbo.Customers",
+  "SELECT TOP (10) * FROM dbo.Customers ORDER BY CustomerID"
+]
+```
+
+`batch` imports the BACPAC once and runs the queries in order. It writes one JSON array containing a `query` result for each statement, with the same read-only restrictions, timeout, and row cap per query. A SQL failure stops the batch, reports the one-based query position on stderr, and leaves stdout empty. Malformed query lists are rejected before the import.
+
+Commands write JSON to stdout by default and errors to stderr. Exit codes are `0` for success, `1` for an operation failure, `2` for invalid command arguments, and `130` for Ctrl+C cancellation. `--help` prints usage text.
+
 ## Future
 If I ever get around to it, I would eventually make this a web based application instead of a WPF desktop application, maybe build it in Blazor. Making it a WPF application was just faster to get going and iterate on. The core logic has been decoupled as much as possible from the presentation layer, so it should not be that big of a task. Eventually.
 

@@ -9,7 +9,8 @@ $repositoryRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $artifactsDirectory = Join-Path $repositoryRoot 'artifacts'
 $publishDirectory = Join-Path $artifactsDirectory 'BacpacExplorer-win-x64'
 $archivePath = Join-Path $artifactsDirectory 'BacpacExplorer-win-x64.zip'
-$projectPath = Join-Path $repositoryRoot 'src\BacpacExplorer.App\BacpacExplorer.App.csproj'
+$appProjectPath = Join-Path $repositoryRoot 'src\BacpacExplorer.App\BacpacExplorer.App.csproj'
+$cliProjectPath = Join-Path $repositoryRoot 'src\BacpacExplorer.Cli\BacpacExplorer.Cli.csproj'
 $licensePath = Join-Path $repositoryRoot 'LICENSE'
 
 if (Test-Path -LiteralPath $publishDirectory)
@@ -23,15 +24,8 @@ if (Test-Path -LiteralPath $publishDirectory)
     Remove-Item -LiteralPath $resolvedPublishDirectory -Recurse -Force
 }
 
-if (Test-Path -LiteralPath $archivePath)
-{
-    Remove-Item -LiteralPath $archivePath -Force
-}
-
 New-Item -ItemType Directory -Path $artifactsDirectory -Force | Out-Null
 $publishArguments = @(
-    $projectPath
-    '-p:PublishProfile=Portable-win-x64'
     '-o'
     $publishDirectory
 )
@@ -41,12 +35,27 @@ if ($Version)
     $publishArguments += "-p:Version=$Version"
 }
 
-dotnet publish @publishArguments
+dotnet publish $appProjectPath '-p:PublishProfile=Portable-win-x64' @publishArguments
 if ($LASTEXITCODE -ne 0)
 {
-    throw "dotnet publish failed with exit code $LASTEXITCODE."
+    throw "Desktop publish failed with exit code $LASTEXITCODE."
+}
+
+$cliPublishArguments = @(
+    '-c', 'Release'
+    '-r', 'win-x64'
+    '--self-contained', 'false'
+    '-p:PublishSingleFile=true'
+    '-p:IncludeNativeLibrariesForSelfExtract=true'
+    '-p:DebugType=embedded'
+    '-p:SatelliteResourceLanguages=en'
+)
+dotnet publish $cliProjectPath @cliPublishArguments @publishArguments
+if ($LASTEXITCODE -ne 0)
+{
+    throw "CLI publish failed with exit code $LASTEXITCODE."
 }
 
 Copy-Item -LiteralPath $licensePath -Destination (Join-Path $publishDirectory 'LICENSE')
-Compress-Archive -LiteralPath $publishDirectory -DestinationPath $archivePath -CompressionLevel Optimal
+Compress-Archive -LiteralPath $publishDirectory -DestinationPath $archivePath -CompressionLevel Optimal -Force
 Write-Output "Portable package created: $archivePath"

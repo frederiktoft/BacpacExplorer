@@ -10,6 +10,8 @@ namespace BacpacExplorer.Core.Querying;
 /// </summary>
 public sealed class SqlDataBrowser(string connectionString) : IDataBrowser
 {
+    public const int MaximumPageSize = 1_000;
+
     public async Task<DataPage> ReadPageAsync(
         DatabaseTable table,
         int offset,
@@ -19,7 +21,7 @@ public sealed class SqlDataBrowser(string connectionString) : IDataBrowser
         ArgumentNullException.ThrowIfNull(table);
         ArgumentOutOfRangeException.ThrowIfNegative(offset);
         ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);
-        if (pageSize > 1_000)
+        if (pageSize > MaximumPageSize)
             throw new ArgumentOutOfRangeException(nameof(pageSize), CoreText.Get("PageSizeLimit"));
 
         await using var connection = new SqlConnection(connectionString);
