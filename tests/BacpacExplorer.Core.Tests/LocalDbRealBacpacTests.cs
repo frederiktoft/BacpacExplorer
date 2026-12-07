@@ -2,7 +2,6 @@ using BacpacExplorer.Core.Bacpac;
 using BacpacExplorer.Core.Database;
 using BacpacExplorer.Core.Querying;
 using Microsoft.Data.SqlClient;
-using Xunit.Abstractions;
 
 namespace BacpacExplorer.Core.Tests;
 
@@ -18,8 +17,9 @@ public sealed class LocalDbRealBacpacTests(ITestOutputHelper output)
             return;
         }
 
+        var cancellationToken = TestContext.Current.CancellationToken;
         var filePath = Directory.GetFiles(Path.Combine(FindSolutionRoot(), "data"), "*.bacpac").First();
-        var model = await new BacpacReader().ReadAsync(filePath);
+        var model = await new BacpacReader().ReadAsync(filePath, cancellationToken);
         var existingUnmanagedExplorerDatabases = (await GetExplorerDatabaseNamesAsync())
             .Where(name => !TemporaryDatabaseLease.IsManagedDatabaseName(name))
             .ToArray();
@@ -32,7 +32,7 @@ public sealed class LocalDbRealBacpacTests(ITestOutputHelper output)
         {
             await using (var temporaryDatabase = new LocalDbTemporaryDatabase())
             {
-                await temporaryDatabase.PrepareAsync(filePath);
+                await temporaryDatabase.PrepareAsync(filePath, cancellationToken: cancellationToken);
                 Assert.False(await DatabaseExistsAsync(orphanedDatabaseName), "The orphaned temporary database was not removed.");
                 databaseName = new SqlConnectionStringBuilder(temporaryDatabase.ConnectionString).InitialCatalog;
                 var browser = new SqlDataBrowser(temporaryDatabase.ConnectionString);
@@ -44,32 +44,32 @@ public sealed class LocalDbRealBacpacTests(ITestOutputHelper output)
                     .SelectMany(schema => schema.Tables)
                     .Single(table => table.Schema.Equals("dbo", StringComparison.OrdinalIgnoreCase)
                         && table.Name.Equals("umbracoPropertyData", StringComparison.OrdinalIgnoreCase));
-                var propertyDataPage = await browser.ReadPageAsync(propertyDataTable, 0, 5);
+                var propertyDataPage = await browser.ReadPageAsync(propertyDataTable, 0, 5, cancellationToken);
                 Assert.NotEmpty(propertyDataPage.Rows);
                 output.WriteLine("dbo.umbracoPropertyData returned {0} row(s) in a 5-row bounded page.", propertyDataPage.Rows.Count);
 
                 var queryResult = await queryService.ExecuteAsync(
-                    "SELECT TOP (5) * FROM [dbo].[umbracoPropertyData];");
+                    "SELECT TOP (5) * FROM [dbo].[umbracoPropertyData];", cancellationToken);
                 Assert.Equal(5, queryResult.Rows.Count);
                 Assert.False(queryResult.WasTruncated);
                 var boundedResult = await queryService.ExecuteAsync(
-                    "SELECT TOP (1100) a.[object_id] FROM sys.all_objects AS a CROSS JOIN sys.all_objects AS b;");
+                    "SELECT TOP (1100) a.[object_id] FROM sys.all_objects AS a CROSS JOIN sys.all_objects AS b;", cancellationToken);
                 Assert.Equal(1_000, boundedResult.Rows.Count);
                 Assert.True(boundedResult.WasTruncated);
                 var collidingColumnResult = await queryService.ExecuteAsync(
-                    "SELECT 1 AS [A], 2 AS [A_2], 3 AS [A];");
+                    "SELECT 1 AS [A], 2 AS [A_2], 3 AS [A];", cancellationToken);
                 Assert.Equal(["A", "A_2", "A_3"], collidingColumnResult.Columns);
                 await Assert.ThrowsAsync<QueryExecutionException>(() =>
-                    queryService.ExecuteAsync("DELETE FROM [dbo].[umbracoPropertyData];"));
+                    queryService.ExecuteAsync("DELETE FROM [dbo].[umbracoPropertyData];", cancellationToken));
                 await Assert.ThrowsAsync<QueryExecutionException>(() =>
-                    queryService.ExecuteAsync("SELECT name FROM [master].[sys].[databases];"));
+                    queryService.ExecuteAsync("SELECT name FROM [master].[sys].[databases];", cancellationToken));
                 await Assert.ThrowsAsync<SqlException>(() => AssertRestrictedUserCannotDeleteAsync(
                     temporaryDatabase.ConnectionString,
                     temporaryDatabase.ReadOnlyUserName));
 
                 foreach (var table in model.Schemas.SelectMany(schema => schema.Tables))
                 {
-                    var page = await browser.ReadPageAsync(table, 0, 5);
+                    var page = await browser.ReadPageAsync(table, 0, 5, cancellationToken);
                     if (page.Rows.Count == 0)
                         continue;
 

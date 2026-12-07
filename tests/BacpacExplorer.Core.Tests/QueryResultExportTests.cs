@@ -53,7 +53,7 @@ public sealed class QueryResultExportTests
         Assert.True(stream.CanWrite);
         stream.Position = 0;
         using (var document = SpreadsheetDocument.Open(stream, false))
-            Assert.Empty(new OpenXmlValidator().Validate(document));
+            Assert.Empty(new OpenXmlValidator().Validate(document, TestContext.Current.CancellationToken));
 
         stream.Position = 0;
         using var workbook = new XLWorkbook(stream);

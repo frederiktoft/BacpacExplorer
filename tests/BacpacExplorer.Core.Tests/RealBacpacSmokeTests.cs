@@ -1,5 +1,4 @@
 using BacpacExplorer.Core.Bacpac;
-using Xunit.Abstractions;
 
 namespace BacpacExplorer.Core.Tests;
 
