@@ -41,6 +41,9 @@ public partial class MainWindow : Window
         UpdateThemeMenu();
     }
 
+    private void AboutButton_Click(object sender, RoutedEventArgs e) =>
+        new AboutWindow { Owner = this }.ShowDialog();
+
     private void ThemeMenu_SubmenuOpened(object sender, RoutedEventArgs e) => UpdateThemeMenu();
 
     private void ThemeItem_Click(object sender, RoutedEventArgs e)
