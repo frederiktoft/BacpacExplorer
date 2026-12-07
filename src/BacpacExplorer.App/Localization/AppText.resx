@@ -98,4 +98,13 @@
   <data name="ExportCompleted" xml:space="preserve"><value>Exported {0:N0} row(s).</value></data>
   <data name="ExportFailed" xml:space="preserve"><value>Could not export query results</value></data>
   <data name="ExportingResultsOperation" xml:space="preserve"><value>exporting query results</value></data>
+  <data name="AboutTitle" xml:space="preserve"><value>About BACPAC Explorer</value></data>
+  <data name="AboutDescription" xml:space="preserve"><value>Browse and inspect SQL Server BACPAC files.</value></data>
+  <data name="AboutVersion" xml:space="preserve"><value>Version</value></data>
+  <data name="AboutCommit" xml:space="preserve"><value>Commit</value></data>
+  <data name="AboutAuthor" xml:space="preserve"><value>Created by</value></data>
+  <data name="AboutLicense" xml:space="preserve"><value>License</value></data>
+  <data name="AboutUnavailable" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="AboutLinkFailed" xml:space="preserve"><value>Could not open the browser. You can find the repository at https://github.com/frederiktoft/BacpacExplorer.</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
 </root>

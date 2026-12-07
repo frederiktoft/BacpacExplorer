@@ -14,6 +14,7 @@ A BACPAC normally contains a database's structure and data. BACPAC Explorer lets
 - Export loaded query results to Excel (`.xlsx`) or CSV (`.csv`).
 - Follow the Windows app theme, or choose Light or Dark from the sun/moon icon menu at the top right. Your choice is remembered between launches.
 - Optionally enable **Mica background** in the same menu for a wallpaper-tinted background with any theme (Windows 11 22H2 or later).
+- Select the **ⓘ (About)** icon at the top right to see the version, commit hash, author, license, and GitHub repository link.
 
 The original BACPAC file is never changed.
 

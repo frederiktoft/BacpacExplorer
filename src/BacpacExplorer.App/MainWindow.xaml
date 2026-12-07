@@ -65,6 +65,22 @@
 
         <StackPanel Grid.Row="0">
             <DockPanel>
+                <Button DockPanel.Dock="Right" Padding="8" Margin="12,0,0,0"
+                        ToolTip="{loc:Loc AboutTitle}" AutomationProperties.Name="{loc:Loc AboutTitle}"
+                        Click="AboutButton_Click">
+                    <Viewbox Width="20" Height="20">
+                        <Canvas Width="24" Height="24">
+                            <Ellipse Width="18" Height="18" Canvas.Left="3" Canvas.Top="3"
+                                     Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                     StrokeThickness="1.5" />
+                            <Ellipse Width="2" Height="2" Canvas.Left="11" Canvas.Top="7"
+                                     Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Data="M12,11 L12,17" />
+                        </Canvas>
+                    </Viewbox>
+                </Button>
                 <Menu DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0"
                       Background="Transparent">
                     <MenuItem ToolTip="{loc:Loc ThemeMenu}" AutomationProperties.Name="{loc:Loc ThemeMenu}"
