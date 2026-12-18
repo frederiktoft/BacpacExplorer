@@ -12,6 +12,7 @@ $archivePath = Join-Path $artifactsDirectory 'BacpacExplorer-win-x64.zip'
 $appProjectPath = Join-Path $repositoryRoot 'src\BacpacExplorer.App\BacpacExplorer.App.csproj'
 $cliProjectPath = Join-Path $repositoryRoot 'src\BacpacExplorer.Cli\BacpacExplorer.Cli.csproj'
 $licensePath = Join-Path $repositoryRoot 'LICENSE'
+$noticesPath = Join-Path $repositoryRoot 'THIRD-PARTY-NOTICES.txt'
 
 if (Test-Path -LiteralPath $publishDirectory)
 {
@@ -57,5 +58,6 @@ if ($LASTEXITCODE -ne 0)
 }
 
 Copy-Item -LiteralPath $licensePath -Destination (Join-Path $publishDirectory 'LICENSE')
+Copy-Item -LiteralPath $noticesPath -Destination (Join-Path $publishDirectory 'THIRD-PARTY-NOTICES.txt')
 Compress-Archive -LiteralPath $publishDirectory -DestinationPath $archivePath -CompressionLevel Optimal -Force
 Write-Output "Portable package created: $archivePath"

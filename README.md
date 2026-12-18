@@ -151,3 +151,5 @@ This application has initially been almost exclusively created with GPT 5.6 Sol.
 Copyright (c) 2026 Frederik Rex Rytter Toft.
 
 BACPAC Explorer is licensed under [GNU GPL version 3 only](LICENSE) (`GPL-3.0-only`). Forks must preserve the applicable copyright and license notices and clearly distinguish themselves from the original project.
+
+The executables include third-party packages under their own licenses (MIT, Apache 2.0 and Microsoft license terms); see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
